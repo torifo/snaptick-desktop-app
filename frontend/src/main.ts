@@ -307,7 +307,7 @@ function applySettings(next: AppSettings): void {
       value.textContent = String(minutes);
     }
     if (hint) {
-      hint.textContent = `min ${index + 1}`;
+      hint.textContent = `min - ${String.fromCharCode(65 + index)}`;
     }
   });
   presetInputs.forEach((input, index) => {
