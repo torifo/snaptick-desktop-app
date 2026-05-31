@@ -32,9 +32,43 @@ SnapTickは、ディープワーク（集中状態）を大切にするPC作業�
 - **バックエンド**: Go (Wails v3)
 - **フロントエンド**: HTML5 / CSS3 / Vanilla TypeScript
 
-## 🚀 開発の始め方
+## 🚀 クイックスタート
+
+配布用のビルド済みリリースはまだありません。リポジトリをクローンしてローカルでビルドしてください（すぐ終わります）。
+
+### 前提ツール
+- [Go](https://go.dev/dl/) 1.25 以降
+- [Node.js](https://nodejs.org/) 20 以降（npm 同梱）
+
+### macOS
 ```bash
+git clone https://github.com/torifo/snaptick-desktop-app.git
+cd snaptick-desktop-app
 npm install
-./scripts/package-macos.sh
-open -n build/SnapTick.app
+./scripts/package-macos.sh      # フロント＋バイナリをビルドし、SnapTick.app を生成・起動
+```
+SnapTick はメニューバーに常駐します（Dockアイコンなし）。スクリプトは実行のたびに**既存インスタンスを閉じてから再起動**するので、アイコンは重複しません。署名なしアプリをmacOSがブロックする場合は `build/SnapTick.app` を右クリック →**開く**。
+
+### Windows
+```bash
+git clone https://github.com/torifo/snaptick-desktop-app.git
+cd snaptick-desktop-app
+npm install
+npm run build                   # フロントをビルド（バイナリに埋め込まれる）
+go build -o snaptick.exe .
+./snaptick.exe
+```
+SnapTick はシステムトレイに常駐します。
+
+### 使い方
+1. `Cmd+Shift+T`（macOS）/ `Ctrl+Shift+T`（Windows）でタイマーをポップアップ。
+2. `1`〜`4` でプリセットスロット **A〜D**（初期値 5 / 10 / 15 / 20 分）を開始。
+3. `Space` で一時停止/再開、`Esc` でキャンセルまたはウィンドウを隠す。
+4. ⚙ボタンからプリセット時間・グローバルショートカット・テーマを変更。
+
+## 🧑‍💻 開発
+ビルド済みフロントを埋め込む構成のため、UIを変更したら再ビルドが必要です:
+```bash
+./scripts/package-macos.sh   # 再ビルドして既存インスタンスを置き換え起動（macOS）
+npm run dev                  # ブラウザでUIだけを素早くプレビュー（バックエンド呼び出しは不可）
 ```

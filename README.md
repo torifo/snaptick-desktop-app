@@ -32,9 +32,44 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 - **Backend**: Go (Wails v3)
 - **Frontend**: HTML5 / CSS3 / Vanilla TypeScript
 
-## 🚀 Getting Started (Development)
+## 🚀 Quick Start
+
+There is no prebuilt release yet, so clone the repo and build it locally — it only takes a moment.
+
+### Prerequisites
+- [Go](https://go.dev/dl/) 1.25 or later
+- [Node.js](https://nodejs.org/) 20 or later (includes npm)
+
+### macOS
 ```bash
+git clone https://github.com/torifo/snaptick-desktop-app.git
+cd snaptick-desktop-app
 npm install
-./scripts/package-macos.sh
+./scripts/package-macos.sh      # builds the frontend + binary and bundles SnapTick.app
 open -n build/SnapTick.app
+```
+SnapTick starts in the menu bar (no dock icon). If macOS blocks the unsigned app, right-click `build/SnapTick.app` → **Open**.
+
+### Windows
+```bash
+git clone https://github.com/torifo/snaptick-desktop-app.git
+cd snaptick-desktop-app
+npm install
+npm run build                   # build the frontend (embedded into the binary)
+go build -o snaptick.exe .
+./snaptick.exe
+```
+SnapTick starts in the system tray.
+
+### How to use
+1. Press `Cmd+Shift+T` (macOS) / `Ctrl+Shift+T` (Windows) to pop up the timer.
+2. Press `1`–`4` to start preset slots **A–D** (default 5 / 10 / 15 / 20 min).
+3. `Space` pauses/resumes, `Esc` cancels the timer or hides the window.
+4. Click the ⚙ button to change the presets, the global shortcut, and the theme.
+
+## 🧑‍💻 Development
+The app embeds the built frontend, so rebuild after changing the UI:
+```bash
+npm run build && go build -o snaptick . && ./snaptick   # full app (macOS/Windows)
+npm run dev                                              # quick UI-only preview in a browser (backend calls are unavailable)
 ```
