@@ -106,25 +106,36 @@
         letter-spacing: 0;
       }
 
-      .status-pill {
-        padding: 3px 7px;
-        border-radius: 999px;
-        background: var(--panel);
-        border: 1px solid var(--line);
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         color: var(--muted);
         font-size: 10px;
         font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: currentColor;
       }
 
       .icon-button {
-        width: 28px;
-        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
         border-radius: 8px;
         background: var(--panel);
         border: 1px solid var(--line);
         color: var(--muted);
-        font-size: 12px;
-        font-weight: 800;
+        font-size: 16px;
+        line-height: 1;
       }
 
       .icon-button:hover,
@@ -324,27 +335,27 @@
       <header class="drag-region">
         <div class="brand">SnapTick</div>
         <div class="header-actions">
-          <button id="settings-toggle" class="icon-button" type="button" aria-label="Settings">Set</button>
-          <div id="status" class="status-pill">Ready</div>
+          <button id="settings-toggle" class="icon-button" type="button" aria-label="Settings">&#9881;&#xFE0E;</button>
+          <div id="status" class="status">Ready</div>
         </div>
       </header>
 
       <section id="selection-view" class="view presets" aria-label="Timer presets">
         <button class="preset" data-minutes="5" type="button">
           <strong>5</strong>
-          <span>min 1</span>
+          <span>min - A</span>
         </button>
         <button class="preset" data-minutes="10" type="button">
           <strong>10</strong>
-          <span>min 2</span>
+          <span>min - B</span>
         </button>
         <button class="preset" data-minutes="15" type="button">
           <strong>15</strong>
-          <span>min 3</span>
+          <span>min - C</span>
         </button>
         <button class="preset" data-minutes="20" type="button">
           <strong>20</strong>
-          <span>min 4</span>
+          <span>min - D</span>
         </button>
       </section>
 
@@ -361,19 +372,19 @@
           <div class="settings-group">
             <p class="settings-title">Preset minutes</p>
             <div class="settings-row">
-              <label for="preset-1">1</label>
+              <label for="preset-1">A</label>
               <input id="preset-1" name="preset-1" type="number" min="1" max="240" step="1" />
             </div>
             <div class="settings-row">
-              <label for="preset-2">2</label>
+              <label for="preset-2">B</label>
               <input id="preset-2" name="preset-2" type="number" min="1" max="240" step="1" />
             </div>
             <div class="settings-row">
-              <label for="preset-3">3</label>
+              <label for="preset-3">C</label>
               <input id="preset-3" name="preset-3" type="number" min="1" max="240" step="1" />
             </div>
             <div class="settings-row">
-              <label for="preset-4">4</label>
+              <label for="preset-4">D</label>
               <input id="preset-4" name="preset-4" type="number" min="1" max="240" step="1" />
             </div>
           </div>
