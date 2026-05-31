@@ -8,6 +8,7 @@ import { Create as $Create } from "@wailsio/runtime";
 export class AppSettings {
     "presets": number[];
     "shortcut": string;
+    "theme": string;
 
     /** Creates a new AppSettings instance. */
     constructor($$source: Partial<AppSettings> = {}) {
@@ -16,6 +17,9 @@ export class AppSettings {
         }
         if (!("shortcut" in $$source)) {
             this["shortcut"] = "";
+        }
+        if (!("theme" in $$source)) {
+            this["theme"] = "";
         }
 
         Object.assign(this, $$source);

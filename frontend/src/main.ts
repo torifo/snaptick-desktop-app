@@ -14,11 +14,13 @@ interface TimerState {
 interface AppSettings {
   presets: number[];
   shortcut: string;
+  theme: "light" | "dark";
 }
 
 let settings: AppSettings = {
   presets: [5, 10, 15, 20],
   shortcut: "Cmd+Shift+T",
+  theme: "light",
 };
 
 let presetByKey: Record<string, number> = {
@@ -43,9 +45,13 @@ const settingsForm = requireElement<HTMLFormElement>("settings-form");
 const settingsCancelButton = requireElement<HTMLButtonElement>("settings-cancel");
 const shortcutInput = requireElement<HTMLInputElement>("shortcut-input");
 const settingsMessage = requireElement<HTMLElement>("settings-message");
+const themeLightButton = requireElement<HTMLButtonElement>("theme-light");
+const themeDarkButton = requireElement<HTMLButtonElement>("theme-dark");
 const presetInputs = [1, 2, 3, 4].map((index) =>
   requireElement<HTMLInputElement>(`preset-${index}`),
 );
+
+let selectedTheme: AppSettings["theme"] = settings.theme;
 
 document.querySelectorAll<HTMLButtonElement>("[data-minutes]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -82,6 +88,18 @@ shortcutInput.addEventListener("keydown", (event) => {
     shortcutInput.value = shortcut;
     settingsMessage.textContent = "";
   }
+});
+
+themeLightButton.addEventListener("click", () => {
+  selectedTheme = "light";
+  renderThemeChoice();
+  applyTheme(selectedTheme);
+});
+
+themeDarkButton.addEventListener("click", () => {
+  selectedTheme = "dark";
+  renderThemeChoice();
+  applyTheme(selectedTheme);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -212,14 +230,14 @@ async function syncSettings(): Promise<void> {
 async function saveSettings(): Promise<void> {
   const presets = presetInputs.map((input) => Number(input.value));
   const shortcut = shortcutInput.value.trim();
-  const validation = validateSettings({ presets, shortcut });
+  const validation = validateSettings({ presets, shortcut, theme: selectedTheme });
   if (validation) {
     settingsMessage.textContent = validation;
     return;
   }
 
   try {
-    const saved = (await App.SaveSettings({ presets, shortcut })) as AppSettings;
+    const saved = (await App.SaveSettings({ presets, shortcut, theme: selectedTheme })) as AppSettings;
     applySettings(saved);
     settingsMessage.textContent = "Saved";
     closeSettings();
@@ -276,7 +294,9 @@ function applySettings(next: AppSettings): void {
   settings = {
     presets: next.presets.slice(0, 4),
     shortcut: next.shortcut,
+    theme: next.theme === "dark" ? "dark" : "light",
   };
+  selectedTheme = settings.theme;
   presetByKey = Object.fromEntries(settings.presets.map((minutes, index) => [String(index + 1), minutes]));
   document.querySelectorAll<HTMLButtonElement>("[data-minutes]").forEach((button, index) => {
     const minutes = settings.presets[index];
@@ -294,6 +314,8 @@ function applySettings(next: AppSettings): void {
     input.value = String(settings.presets[index]);
   });
   shortcutInput.value = settings.shortcut;
+  applyTheme(settings.theme);
+  renderThemeChoice();
 }
 
 function openSettings(): void {
@@ -301,11 +323,22 @@ function openSettings(): void {
     input.value = String(settings.presets[index]);
   });
   shortcutInput.value = settings.shortcut;
+  selectedTheme = settings.theme;
+  renderThemeChoice();
   settingsMessage.textContent = "";
   selectionView.classList.add("hidden");
   countdownView.classList.add("hidden");
   settingsView.classList.remove("hidden");
   status.textContent = "Settings";
+}
+
+function applyTheme(theme: AppSettings["theme"]): void {
+  document.documentElement.dataset.theme = theme;
+}
+
+function renderThemeChoice(): void {
+  themeLightButton.setAttribute("aria-pressed", String(selectedTheme === "light"));
+  themeDarkButton.setAttribute("aria-pressed", String(selectedTheme === "dark"));
 }
 
 function closeSettings(): void {
@@ -382,6 +415,9 @@ function validateSettings(next: AppSettings): string {
   }
   if (!next.shortcut.includes("+")) {
     return "Capture a shortcut with a modifier";
+  }
+  if (next.theme !== "light" && next.theme !== "dark") {
+    return "Choose Light or Dark";
   }
   return "";
 }

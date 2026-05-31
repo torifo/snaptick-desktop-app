@@ -24,7 +24,7 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 ## ✨ Key Features (MVP)
 - **Instant Trigger**: Open/Close the minimalist UI with `Cmd+Shift+T` (macOS) or `Ctrl+Shift+T` (Windows).
 - **1-Action Start**: Press `1`, `2`, `3`, or `4` on your keyboard to instantly start 5, 10, 15, or 20-minute timers without touching your mouse.
-- **Configurable Defaults**: Change the four preset durations and capture a new global shortcut from the Settings view.
+- **Configurable Defaults**: Change the four preset durations, global shortcut, and Light/Dark theme from the Settings view.
 - **Ultra Lightweight**: Powered by Go (Wails v3) and Vanilla TypeScript. Zero bloated frontend frameworks.
 - **Native Notification**: Clean OS-level audio and visual alerts when the time is up.
 

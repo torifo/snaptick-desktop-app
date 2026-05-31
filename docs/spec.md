@@ -88,7 +88,7 @@ PC作業者がポモドーロや短時間の集中作業を始めたいとき、
 | FR-08 | ウィンドウは枠なし(frameless)・最前面・中央表示にする | P1 | ミニマルUI要件 |
 | FR-09 | ウィンドウフォーカス喪失時に自動で非表示にする | P2 | 「集中の邪魔をしない」挙動 |
 | FR-10 | タイマー走行中、残り時間をメニューバー/トレイにテキスト表示する | P1 | アニメーションは行わず `MM:SS` 等の静的テキストのみ。アイドル時はアイコンのみ |
-| FR-11 | Settings画面で4つのプリセット時間とグローバルショートカットを変更できる | P1 | 設定はローカルJSONに保存し、次回起動時に復元する |
+| FR-11 | Settings画面で4つのプリセット時間、グローバルショートカット、Light/Darkテーマを変更できる | P1 | 設定はローカルJSONに保存し、次回起動時に復元する |
 
 ---
 
@@ -196,8 +196,8 @@ REST APIではなく、Wails v3 のメソッドbinding／イベントで Go と 
 | `StartTimer` | `StartTimer(minutes int) error` | 指定分のタイマーを開始（走行中なら再スタート） |
 | `StopTimer` | `StopTimer() error` | 走行中タイマーを停止しidleへ |
 | `GetState` | `GetState() TimerState` | 現在のタイマー状態を取得（UI復帰時の同期用） |
-| `GetSettings` | `GetSettings() AppSettings` | 現在のプリセット時間とグローバルショートカットを取得 |
-| `SaveSettings` | `SaveSettings(settings AppSettings) (AppSettings, error)` | プリセット時間とグローバルショートカットを検証・保存し、ショートカットを再登録 |
+| `GetSettings` | `GetSettings() AppSettings` | 現在のプリセット時間、グローバルショートカット、テーマを取得 |
+| `SaveSettings` | `SaveSettings(settings AppSettings) (AppSettings, error)` | プリセット時間、グローバルショートカット、テーマを検証・保存し、ショートカットを再登録 |
 
 ### Events (Backend → Frontend, emit)
 
@@ -206,7 +206,7 @@ REST APIではなく、Wails v3 のメソッドbinding／イベントで Go と 
 | `timer:tick` | `{ remainingSec: number }` | 1秒ごとに残り秒数を通知 |
 | `timer:finished` | `{ durationSec: number }` | タイムアップ通知（フロントは表示リセット） |
 | `timer:stopped` | `{}` | 停止/キャンセルされたことを通知 |
-| `settings:changed` | `{ presets: number[], shortcut: string }` | 設定変更を通知 |
+| `settings:changed` | `{ presets: number[], shortcut: string, theme: "light" \| "dark" }` | 設定変更を通知 |
 | `settings:open` | `{}` | トレイメニューからSettingsを開く |
 | `window:shown` | `{}` | ショートカットでウィンドウ表示されたことを通知（キー入力準備） |
 

@@ -36,6 +36,7 @@ type TimerState struct {
 type AppSettings struct {
 	Presets  []int  `json:"presets"`
 	Shortcut string `json:"shortcut"`
+	Theme    string `json:"theme"`
 }
 
 type App struct {
@@ -391,6 +392,7 @@ func defaultSettings() AppSettings {
 	return AppSettings{
 		Presets:  []int{5, 10, 15, 20},
 		Shortcut: shortcut,
+		Theme:    "light",
 	}
 }
 
@@ -460,6 +462,13 @@ func sanitizeSettings(settings AppSettings) (AppSettings, error) {
 	settings.Shortcut = normalizeShortcut(settings.Shortcut)
 	if !isValidShortcut(settings.Shortcut) {
 		return AppSettings{}, fmt.Errorf("invalid shortcut: %s", settings.Shortcut)
+	}
+	settings.Theme = strings.ToLower(strings.TrimSpace(settings.Theme))
+	if settings.Theme == "" {
+		settings.Theme = defaults.Theme
+	}
+	if settings.Theme != "light" && settings.Theme != "dark" {
+		return AppSettings{}, fmt.Errorf("invalid theme: %s", settings.Theme)
 	}
 	return settings, nil
 }
