@@ -35,7 +35,9 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 ## 🚀 Quick Start
 
 ### Download & run — macOS (no build)
-1. Download `SnapTick-macOS-<arch>.zip` from the [latest release](https://github.com/torifo/snaptick-desktop-app/releases/latest).
+Works on both Apple Silicon and Intel Macs (universal binary).
+
+1. Download `SnapTick-macOS-universal.zip` from the [latest release](https://github.com/torifo/snaptick-desktop-app/releases/latest).
 2. Unzip it and move `SnapTick.app` to `/Applications` (or anywhere you like).
 3. The app is not notarized yet, so clear the download quarantine and open it once:
    ```bash
@@ -47,7 +49,7 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 SnapTick lives in the menu bar — there is no dock icon.
 
 ### Build from source
-For Windows, Intel Macs, or development, build it locally (it only takes a moment).
+For Windows or development, build it locally (it only takes a moment).
 
 **Prerequisites:** [Go](https://go.dev/dl/) 1.25+ and [Node.js](https://nodejs.org/) 20+ (includes npm).
 

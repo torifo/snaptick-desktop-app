@@ -35,7 +35,9 @@ SnapTickは、ディープワーク（集中状態）を大切にするPC作業�
 ## 🚀 クイックスタート
 
 ### ダウンロードして実行 — macOS（ビルド不要）
-1. [最新リリース](https://github.com/torifo/snaptick-desktop-app/releases/latest) から `SnapTick-macOS-<arch>.zip` をダウンロード。
+Apple Silicon・Intel Mac の両方で動作します（universalバイナリ）。
+
+1. [最新リリース](https://github.com/torifo/snaptick-desktop-app/releases/latest) から `SnapTick-macOS-universal.zip` をダウンロード。
 2. 解凍し、`SnapTick.app` を `/Applications`（など好きな場所）へ移動。
 3. まだ公証(notarize)していないため、初回はダウンロード隔離属性を外して開きます:
    ```bash
@@ -47,7 +49,7 @@ SnapTickは、ディープワーク（集中状態）を大切にするPC作業�
 SnapTick はメニューバーに常駐します（Dockアイコンなし）。
 
 ### ソースからビルド
-Windows・Intel Mac・開発時はローカルでビルドします（すぐ終わります）。
+Windows・開発時はローカルでビルドします（すぐ終わります）。
 
 **前提ツール:** [Go](https://go.dev/dl/) 1.25 以降、[Node.js](https://nodejs.org/) 20 以降（npm 同梱）。
 
