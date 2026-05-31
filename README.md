@@ -34,23 +34,33 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 
 ## 🚀 Quick Start
 
-There is no prebuilt release yet, so clone the repo and build it locally — it only takes a moment.
+### Download & run — macOS (no build)
+1. Download `SnapTick-macOS-<arch>.zip` from the [latest release](https://github.com/torifo/snaptick-desktop-app/releases/latest).
+2. Unzip it and move `SnapTick.app` to `/Applications` (or anywhere you like).
+3. The app is not notarized yet, so clear the download quarantine and open it once:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/SnapTick.app
+   open /Applications/SnapTick.app
+   ```
+   (Or right-click `SnapTick.app` → **Open** and confirm.)
 
-### Prerequisites
-- [Go](https://go.dev/dl/) 1.25 or later
-- [Node.js](https://nodejs.org/) 20 or later (includes npm)
+SnapTick lives in the menu bar — there is no dock icon.
 
-### macOS
+### Build from source
+For Windows, Intel Macs, or development, build it locally (it only takes a moment).
+
+**Prerequisites:** [Go](https://go.dev/dl/) 1.25+ and [Node.js](https://nodejs.org/) 20+ (includes npm).
+
+#### macOS
 ```bash
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
 npm install
-./scripts/package-macos.sh      # builds the frontend + binary and bundles SnapTick.app
-open -n build/SnapTick.app
+./scripts/package-macos.sh      # builds the frontend + binary, bundles SnapTick.app, and launches it
 ```
-SnapTick starts in the menu bar (no dock icon). If macOS blocks the unsigned app, right-click `build/SnapTick.app` → **Open**.
+SnapTick starts in the menu bar (no dock icon). Re-running the script replaces the running instance. If macOS blocks the unsigned app, right-click `build/SnapTick.app` → **Open**.
 
-### Windows
+#### Windows
 ```bash
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
@@ -72,4 +82,23 @@ The app embeds the built frontend, so rebuild after changing the UI:
 ```bash
 npm run build && go build -o snaptick . && ./snaptick   # full app (macOS/Windows)
 npm run dev                                              # quick UI-only preview in a browser (backend calls are unavailable)
+```
+
+## 🗑️ Uninstall
+SnapTick stores its settings as a single JSON file and is otherwise self-contained.
+
+**macOS**
+```bash
+osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # quit the app
+rm -rf /Applications/SnapTick.app                                     # remove the app (or wherever you put it)
+rm -rf ~/Library/Application\ Support/SnapTick                        # remove saved settings
+rm -rf path/to/snaptick-desktop-app                                  # remove the cloned repo (if you built from source)
+```
+
+**Windows**
+```powershell
+taskkill /IM snaptick.exe /F                  # quit the app
+del snaptick.exe                              # remove the binary
+rmdir /S /Q "%AppData%\SnapTick"              # remove saved settings
+rmdir /S /Q snaptick-desktop-app              # remove the cloned repo (if you built from source)
 ```

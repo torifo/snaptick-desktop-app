@@ -34,13 +34,24 @@ SnapTickは、ディープワーク（集中状態）を大切にするPC作業�
 
 ## 🚀 クイックスタート
 
-配布用のビルド済みリリースはまだありません。リポジトリをクローンしてローカルでビルドしてください（すぐ終わります）。
+### ダウンロードして実行 — macOS（ビルド不要）
+1. [最新リリース](https://github.com/torifo/snaptick-desktop-app/releases/latest) から `SnapTick-macOS-<arch>.zip` をダウンロード。
+2. 解凍し、`SnapTick.app` を `/Applications`（など好きな場所）へ移動。
+3. まだ公証(notarize)していないため、初回はダウンロード隔離属性を外して開きます:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/SnapTick.app
+   open /Applications/SnapTick.app
+   ```
+   （または `SnapTick.app` を右クリック →**開く** で確認）
 
-### 前提ツール
-- [Go](https://go.dev/dl/) 1.25 以降
-- [Node.js](https://nodejs.org/) 20 以降（npm 同梱）
+SnapTick はメニューバーに常駐します（Dockアイコンなし）。
 
-### macOS
+### ソースからビルド
+Windows・Intel Mac・開発時はローカルでビルドします（すぐ終わります）。
+
+**前提ツール:** [Go](https://go.dev/dl/) 1.25 以降、[Node.js](https://nodejs.org/) 20 以降（npm 同梱）。
+
+#### macOS
 ```bash
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
@@ -49,7 +60,7 @@ npm install
 ```
 SnapTick はメニューバーに常駐します（Dockアイコンなし）。スクリプトは実行のたびに**既存インスタンスを閉じてから再起動**するので、アイコンは重複しません。署名なしアプリをmacOSがブロックする場合は `build/SnapTick.app` を右クリック →**開く**。
 
-### Windows
+#### Windows
 ```bash
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
@@ -71,4 +82,23 @@ SnapTick はシステムトレイに常駐します。
 ```bash
 ./scripts/package-macos.sh   # 再ビルドして既存インスタンスを置き換え起動（macOS）
 npm run dev                  # ブラウザでUIだけを素早くプレビュー（バックエンド呼び出しは不可）
+```
+
+## 🗑️ アンインストール
+SnapTick は設定を単一のJSONファイルに保存するだけで、それ以外は自己完結しています。
+
+**macOS**
+```bash
+osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # アプリを終了
+rm -rf /Applications/SnapTick.app                                     # アプリを削除（置いた場所に合わせる）
+rm -rf ~/Library/Application\ Support/SnapTick                        # 保存済み設定を削除
+rm -rf path/to/snaptick-desktop-app                                  # クローンしたリポジトリを削除（ソースからビルドした場合）
+```
+
+**Windows**
+```powershell
+taskkill /IM snaptick.exe /F                  # アプリを終了
+del snaptick.exe                              # バイナリを削除
+rmdir /S /Q "%AppData%\SnapTick"              # 保存済み設定を削除
+rmdir /S /Q snaptick-desktop-app              # クローンしたリポジトリを削除（ソースからビルドした場合）
 ```
