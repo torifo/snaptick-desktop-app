@@ -32,12 +32,14 @@ chmod +x "$BINARY"
 /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$CONTENTS_DIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "$CONTENTS_DIR/Info.plist"
 
-# Replace any running instance so the menu bar icon does not stack up on each run.
-if pkill -f "$BINARY" 2>/dev/null; then
-  # Give the old process a moment to release the menu bar item before relaunching.
-  sleep 0.3
+# Launch the app unless building for distribution (set LAUNCH=0 to skip, e.g. release builds).
+if [[ "${LAUNCH:-1}" == "1" ]]; then
+  # Replace any running instance so the menu bar icon does not stack up on each run.
+  if pkill -f "$BINARY" 2>/dev/null; then
+    # Give the old process a moment to release the menu bar item before relaunching.
+    sleep 0.3
+  fi
+  open "$APP_DIR"
 fi
-
-open "$APP_DIR"
 
 echo "$APP_DIR"
