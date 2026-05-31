@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build SnapTick.app without launching it and zip it into a distributable
-# archive named after the current architecture (e.g. SnapTick-macOS-arm64.zip).
-# Upload the resulting zip as a GitHub release asset so users can run SnapTick
-# without cloning or building.
+# Build a universal (Apple Silicon + Intel) SnapTick.app without launching it
+# and zip it into SnapTick-macOS-universal.zip for distribution. Upload the
+# resulting zip as a GitHub release asset so users can run SnapTick without
+# cloning or building.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="SnapTick"
 BUILD_DIR="$ROOT_DIR/build"
-ARCH="$(uname -m)"
-ZIP_PATH="$BUILD_DIR/$APP_NAME-macOS-$ARCH.zip"
+ZIP_PATH="$BUILD_DIR/$APP_NAME-macOS-universal.zip"
 
 cd "$ROOT_DIR"
 
-# Reuse the packaging script, skipping the auto-launch.
-LAUNCH=0 ./scripts/package-macos.sh >/dev/null
+# Reuse the packaging script: universal binary, skipping the auto-launch.
+LAUNCH=0 UNIVERSAL=1 ./scripts/package-macos.sh >/dev/null
 
 rm -f "$ZIP_PATH"
 # ditto preserves the .app bundle structure and metadata for distribution.

@@ -18,7 +18,16 @@ npm run build
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-go build -o "$BINARY" .
+# Build a universal (arm64 + x86_64) binary for release (UNIVERSAL=1), or the
+# host architecture for a quick local build.
+if [[ "${UNIVERSAL:-0}" == "1" ]]; then
+  CGO_ENABLED=1 GOARCH=arm64 go build -o "$BINARY.arm64" .
+  CGO_ENABLED=1 GOARCH=amd64 go build -o "$BINARY.amd64" .
+  lipo -create -output "$BINARY" "$BINARY.arm64" "$BINARY.amd64"
+  rm -f "$BINARY.arm64" "$BINARY.amd64"
+else
+  go build -o "$BINARY" .
+fi
 chmod +x "$BINARY"
 
 /usr/libexec/PlistBuddy -c "Clear dict" "$CONTENTS_DIR/Info.plist" >/dev/null 2>&1 || true
