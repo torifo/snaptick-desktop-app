@@ -13,9 +13,15 @@ export function CancelTimer(): $CancellablePromise<void> {
     return $Call.ByID(1236235000);
 }
 
+export function GetSettings(): $CancellablePromise<$models.AppSettings> {
+    return $Call.ByID(2554697378).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
 export function GetState(): $CancellablePromise<$models.TimerState> {
     return $Call.ByID(2490316256).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -31,6 +37,12 @@ export function ResumeTimer(): $CancellablePromise<void> {
     return $Call.ByID(1986422819);
 }
 
+export function SaveSettings(next: $models.AppSettings): $CancellablePromise<$models.AppSettings> {
+    return $Call.ByID(1949631069, next).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
 export function StartTimer(minutes: number): $CancellablePromise<void> {
     return $Call.ByID(1073117660, minutes);
 }
@@ -40,4 +52,5 @@ export function StopTimer(): $CancellablePromise<void> {
 }
 
 // Private type creation functions
-const $$createType0 = $models.TimerState.createFrom;
+const $$createType0 = $models.AppSettings.createFrom;
+const $$createType1 = $models.TimerState.createFrom;

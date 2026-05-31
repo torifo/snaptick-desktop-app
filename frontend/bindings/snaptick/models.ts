@@ -5,6 +5,35 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+export class AppSettings {
+    "presets": number[];
+    "shortcut": string;
+
+    /** Creates a new AppSettings instance. */
+    constructor($$source: Partial<AppSettings> = {}) {
+        if (!("presets" in $$source)) {
+            this["presets"] = [];
+        }
+        if (!("shortcut" in $$source)) {
+            this["shortcut"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AppSettings instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AppSettings {
+        const $$createField0_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("presets" in $$parsedSource) {
+            $$parsedSource["presets"] = $$createField0_0($$parsedSource["presets"]);
+        }
+        return new AppSettings($$parsedSource as Partial<AppSettings>);
+    }
+}
+
 export class TimerState {
     "status": TimerStatus;
     "durationSec": number;
@@ -49,3 +78,6 @@ export enum TimerStatus {
     statusPaused = "paused",
     statusFinished = "finished",
 };
+
+// Private type creation functions
+const $$createType0 = $Create.Array($Create.Any);

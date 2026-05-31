@@ -11,11 +11,21 @@ interface TimerState {
   startedAt: number | null;
 }
 
-const presetByKey: Record<string, number> = {
+interface AppSettings {
+  presets: number[];
+  shortcut: string;
+}
+
+let settings: AppSettings = {
+  presets: [5, 10, 15, 20],
+  shortcut: "Cmd+Shift+T",
+};
+
+let presetByKey: Record<string, number> = {
   "1": 5,
-  "2": 15,
-  "3": 30,
-  "4": 60,
+  "2": 10,
+  "3": 15,
+  "4": 20,
 };
 
 let currentStatus: TimerStatus = "idle";
@@ -23,10 +33,19 @@ let remainingSec = 0;
 
 const selectionView = requireElement<HTMLElement>("selection-view");
 const countdownView = requireElement<HTMLElement>("countdown-view");
+const settingsView = requireElement<HTMLElement>("settings-view");
 const clock = requireElement<HTMLElement>("clock");
 const status = requireElement<HTMLElement>("status");
+const settingsToggleButton = requireElement<HTMLButtonElement>("settings-toggle");
 const pauseResumeButton = requireElement<HTMLButtonElement>("pause-resume");
 const cancelButton = requireElement<HTMLButtonElement>("cancel");
+const settingsForm = requireElement<HTMLFormElement>("settings-form");
+const settingsCancelButton = requireElement<HTMLButtonElement>("settings-cancel");
+const shortcutInput = requireElement<HTMLInputElement>("shortcut-input");
+const settingsMessage = requireElement<HTMLElement>("settings-message");
+const presetInputs = [1, 2, 3, 4].map((index) =>
+  requireElement<HTMLInputElement>(`preset-${index}`),
+);
 
 document.querySelectorAll<HTMLButtonElement>("[data-minutes]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -43,9 +62,39 @@ cancelButton.addEventListener("click", () => {
   void cancelTimer();
 });
 
+settingsToggleButton.addEventListener("click", () => {
+  openSettings();
+});
+
+settingsCancelButton.addEventListener("click", () => {
+  closeSettings();
+});
+
+settingsForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void saveSettings();
+});
+
+shortcutInput.addEventListener("keydown", (event) => {
+  event.preventDefault();
+  const shortcut = shortcutFromKeyboardEvent(event);
+  if (shortcut) {
+    shortcutInput.value = shortcut;
+    settingsMessage.textContent = "";
+  }
+});
+
 document.addEventListener("keydown", (event) => {
   const target = event.target as HTMLElement | null;
   if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") {
+    return;
+  }
+
+  if (!settingsView.classList.contains("hidden")) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeSettings();
+    }
     return;
   }
 
@@ -107,17 +156,30 @@ Events.On("timer:finished", () => {
   renderFinished();
 });
 
+Events.On("settings:changed", (event) => {
+  applySettings(event.data as AppSettings);
+});
+
+Events.On("settings:open", () => {
+  openSettings();
+});
+
 Events.On("window:shown", () => {
   void syncState();
   window.focus();
 });
 
 window.addEventListener("DOMContentLoaded", () => {
-  void syncState();
+  void initialize();
 });
 
+async function initialize(): Promise<void> {
+  await syncSettings();
+  await syncState();
+}
+
 async function startTimer(minutes: number): Promise<void> {
-  if (![5, 15, 30, 60].includes(minutes)) {
+  if (!settings.presets.includes(minutes)) {
     return;
   }
   await App.StartTimer(minutes);
@@ -142,12 +204,37 @@ async function syncState(): Promise<void> {
   applyState(state);
 }
 
+async function syncSettings(): Promise<void> {
+  const next = (await App.GetSettings()) as AppSettings;
+  applySettings(next);
+}
+
+async function saveSettings(): Promise<void> {
+  const presets = presetInputs.map((input) => Number(input.value));
+  const shortcut = shortcutInput.value.trim();
+  const validation = validateSettings({ presets, shortcut });
+  if (validation) {
+    settingsMessage.textContent = validation;
+    return;
+  }
+
+  try {
+    const saved = (await App.SaveSettings({ presets, shortcut })) as AppSettings;
+    applySettings(saved);
+    settingsMessage.textContent = "Saved";
+    closeSettings();
+  } catch (error) {
+    settingsMessage.textContent = error instanceof Error ? error.message : "Could not save settings";
+  }
+}
+
 function applyState(state: TimerState): void {
   currentStatus = state.status;
   remainingSec = state.remainingSec;
   clock.textContent = formatMMSS(remainingSec);
 
   if (currentStatus === "running" || currentStatus === "paused") {
+    settingsView.classList.add("hidden");
     selectionView.classList.add("hidden");
     countdownView.classList.remove("hidden");
     pauseResumeButton.textContent = currentStatus === "running" ? "Pause" : "Resume";
@@ -168,6 +255,7 @@ function renderIdle(): void {
   remainingSec = 0;
   clock.textContent = "00:00";
   status.textContent = "Ready";
+  settingsView.classList.add("hidden");
   selectionView.classList.remove("hidden");
   countdownView.classList.add("hidden");
   pauseResumeButton.textContent = "Pause";
@@ -178,9 +266,51 @@ function renderFinished(): void {
   remainingSec = 0;
   clock.textContent = "00:00";
   status.textContent = "Done";
+  settingsView.classList.add("hidden");
   selectionView.classList.remove("hidden");
   countdownView.classList.add("hidden");
   pauseResumeButton.textContent = "Pause";
+}
+
+function applySettings(next: AppSettings): void {
+  settings = {
+    presets: next.presets.slice(0, 4),
+    shortcut: next.shortcut,
+  };
+  presetByKey = Object.fromEntries(settings.presets.map((minutes, index) => [String(index + 1), minutes]));
+  document.querySelectorAll<HTMLButtonElement>("[data-minutes]").forEach((button, index) => {
+    const minutes = settings.presets[index];
+    button.dataset.minutes = String(minutes);
+    const value = button.querySelector("strong");
+    const hint = button.querySelector("span");
+    if (value) {
+      value.textContent = String(minutes);
+    }
+    if (hint) {
+      hint.textContent = `min ${index + 1}`;
+    }
+  });
+  presetInputs.forEach((input, index) => {
+    input.value = String(settings.presets[index]);
+  });
+  shortcutInput.value = settings.shortcut;
+}
+
+function openSettings(): void {
+  presetInputs.forEach((input, index) => {
+    input.value = String(settings.presets[index]);
+  });
+  shortcutInput.value = settings.shortcut;
+  settingsMessage.textContent = "";
+  selectionView.classList.add("hidden");
+  countdownView.classList.add("hidden");
+  settingsView.classList.remove("hidden");
+  status.textContent = "Settings";
+}
+
+function closeSettings(): void {
+  settingsView.classList.add("hidden");
+  applyState({ status: currentStatus, durationSec: 0, remainingSec, startedAt: null });
 }
 
 function formatMMSS(totalSeconds: number): string {
@@ -188,6 +318,72 @@ function formatMMSS(totalSeconds: number): string {
   const minutes = Math.floor(safeTotal / 60);
   const seconds = safeTotal % 60;
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function shortcutFromKeyboardEvent(event: KeyboardEvent): string {
+  const key = normalizeShortcutKey(event.key);
+  if (!key) {
+    return "";
+  }
+  const modifiers: string[] = [];
+  if (event.metaKey) {
+    modifiers.push("Cmd");
+  }
+  if (event.ctrlKey) {
+    modifiers.push("Ctrl");
+  }
+  if (event.altKey) {
+    modifiers.push("Alt");
+  }
+  if (event.shiftKey) {
+    modifiers.push("Shift");
+  }
+  if (modifiers.length === 0) {
+    settingsMessage.textContent = "Use at least one modifier";
+    return "";
+  }
+  return [...modifiers, key].join("+");
+}
+
+function normalizeShortcutKey(key: string): string {
+  if (["Meta", "Control", "Alt", "Shift"].includes(key)) {
+    return "";
+  }
+  if (key.length === 1) {
+    return key.toUpperCase();
+  }
+  if (key === " ") {
+    return "Space";
+  }
+  if (key === "Escape") {
+    return "Escape";
+  }
+  if (key === "Enter") {
+    return "Enter";
+  }
+  if (key === "Tab") {
+    return "Tab";
+  }
+  if (/^F\d{1,2}$/.test(key)) {
+    return key;
+  }
+  return "";
+}
+
+function validateSettings(next: AppSettings): string {
+  if (next.presets.length !== 4 || next.presets.some((minutes) => !Number.isInteger(minutes))) {
+    return "Enter four whole-minute presets";
+  }
+  if (next.presets.some((minutes) => minutes < 1 || minutes > 240)) {
+    return "Preset minutes must be 1-240";
+  }
+  if (new Set(next.presets).size !== next.presets.length) {
+    return "Preset minutes must be unique";
+  }
+  if (!next.shortcut.includes("+")) {
+    return "Capture a shortcut with a modifier";
+  }
+  return "";
 }
 
 function requireElement<T extends HTMLElement>(id: string): T {

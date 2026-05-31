@@ -8,7 +8,6 @@ import (
 	"image/draw"
 	"image/png"
 	"log"
-	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -50,6 +49,12 @@ func main() {
 	menu.AddSeparator()
 	menu.Add("Show Timer").OnClick(func(ctx *application.Context) {
 		toggleWindow(app.Window.GetByName("main"))
+	})
+	menu.Add("Settings").OnClick(func(ctx *application.Context) {
+		showWindow(app.Window.GetByName("main"))
+		if window, ok := app.Window.GetByName("main"); ok {
+			window.EmitEvent("settings:open", nil)
+		}
 	})
 	menu.AddSeparator()
 	menu.Add("Quit").OnClick(func(ctx *application.Context) {
@@ -107,17 +112,20 @@ func main() {
 		window.Hide()
 	})
 
-	shortcut := "Ctrl+Shift+T"
-	if runtime.GOOS == "darwin" {
-		shortcut = "Cmd+Shift+T"
+	registerShortcut := func(oldShortcut, newShortcut string) {
+		if oldShortcut != "" {
+			app.KeyBinding.Remove(oldShortcut)
+		}
+		app.KeyBinding.Add(newShortcut, func(activeWindow application.Window) {
+			toggleWindow(window, true)
+		})
+		app.Logger.Info("registered global shortcut", "accelerator", newShortcut)
 	}
-	app.KeyBinding.Add(shortcut, func(activeWindow application.Window) {
-		toggleWindow(window, true)
-	})
-	app.Logger.Info("registered global shortcut", "accelerator", shortcut)
+	appService.setShortcutRegistrar(registerShortcut)
+	registerShortcut("", appService.GetSettings().Shortcut)
 
 	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
-		go appService.PrimeNotifications()
+		go appService.primeNotifications()
 	})
 
 	if err := app.Run(); err != nil {
@@ -131,6 +139,13 @@ func toggleWindow(window application.Window, ok bool) {
 	}
 	if window.IsVisible() {
 		window.Hide()
+		return
+	}
+	showWindow(window, true)
+}
+
+func showWindow(window application.Window, ok bool) {
+	if !ok || window == nil {
 		return
 	}
 	window.Show()

@@ -61,6 +61,16 @@
         cursor: pointer;
       }
 
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        outline: none;
+      }
+
       .shell {
         width: 100%;
         height: 100%;
@@ -82,6 +92,13 @@
         -webkit-app-region: drag;
       }
 
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        -webkit-app-region: no-drag;
+      }
+
       .brand {
         font-size: 12px;
         font-weight: 700;
@@ -98,9 +115,36 @@
         font-weight: 700;
       }
 
+      .icon-button {
+        width: 28px;
+        height: 24px;
+        border-radius: 8px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .icon-button:hover,
+      .icon-button:focus-visible {
+        outline: none;
+        color: var(--text);
+        border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+      }
+
       .view {
         min-height: 0;
         flex: 1;
+      }
+
+      .settings {
+        min-height: 0;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-right: 2px;
       }
 
       .hidden {
@@ -169,6 +213,62 @@
         gap: 9px;
       }
 
+      .settings-group {
+        display: grid;
+        gap: 8px;
+      }
+
+      .settings-title {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+      }
+
+      .settings-row {
+        display: grid;
+        grid-template-columns: 26px 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .settings-row label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .settings-row input {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .shortcut-input {
+        height: 38px;
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .field-help {
+        margin: -2px 0 0;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .settings-message {
+        min-height: 14px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
       .control {
         height: 40px;
         border-radius: 8px;
@@ -200,7 +300,10 @@
     <main id="app" class="shell">
       <header class="drag-region">
         <div class="brand">SnapTick</div>
-        <div id="status" class="status-pill">Ready</div>
+        <div class="header-actions">
+          <button id="settings-toggle" class="icon-button" type="button" aria-label="Settings">Set</button>
+          <div id="status" class="status-pill">Ready</div>
+        </div>
       </header>
 
       <section id="selection-view" class="view presets" aria-label="Timer presets">
@@ -208,16 +311,16 @@
           <strong>5</strong>
           <span>min 1</span>
         </button>
-        <button class="preset" data-minutes="15" type="button">
-          <strong>15</strong>
+        <button class="preset" data-minutes="10" type="button">
+          <strong>10</strong>
           <span>min 2</span>
         </button>
-        <button class="preset" data-minutes="30" type="button">
-          <strong>30</strong>
+        <button class="preset" data-minutes="15" type="button">
+          <strong>15</strong>
           <span>min 3</span>
         </button>
-        <button class="preset" data-minutes="60" type="button">
-          <strong>60</strong>
+        <button class="preset" data-minutes="20" type="button">
+          <strong>20</strong>
           <span>min 4</span>
         </button>
       </section>
@@ -228,6 +331,43 @@
           <button id="pause-resume" class="control" type="button">Pause</button>
           <button id="cancel" class="control secondary" type="button">Cancel</button>
         </div>
+      </section>
+
+      <section id="settings-view" class="view settings hidden" aria-label="Settings">
+        <form id="settings-form" class="settings" autocomplete="off">
+          <div class="settings-group">
+            <p class="settings-title">Preset minutes</p>
+            <div class="settings-row">
+              <label for="preset-1">1</label>
+              <input id="preset-1" name="preset-1" type="number" min="1" max="240" step="1" />
+            </div>
+            <div class="settings-row">
+              <label for="preset-2">2</label>
+              <input id="preset-2" name="preset-2" type="number" min="1" max="240" step="1" />
+            </div>
+            <div class="settings-row">
+              <label for="preset-3">3</label>
+              <input id="preset-3" name="preset-3" type="number" min="1" max="240" step="1" />
+            </div>
+            <div class="settings-row">
+              <label for="preset-4">4</label>
+              <input id="preset-4" name="preset-4" type="number" min="1" max="240" step="1" />
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <p class="settings-title">Global shortcut</p>
+            <input id="shortcut-input" class="shortcut-input" name="shortcut" readonly />
+            <p class="field-help">Press the keys you want to use on this screen.</p>
+          </div>
+
+          <p id="settings-message" class="settings-message"></p>
+
+          <div class="controls">
+            <button class="control" type="submit">Save</button>
+            <button id="settings-cancel" class="control secondary" type="button">Back</button>
+          </div>
+        </form>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
