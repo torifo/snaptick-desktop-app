@@ -124,3 +124,7 @@ del snaptick.exe                              # バイナリを削除
 rmdir /S /Q "%AppData%\SnapTick"              # 保存済み設定を削除
 rmdir /S /Q snaptick-desktop-app              # クローンしたリポジトリを削除（ソースからビルドした場合）
 ```
+
+## ライセンス
+
+[MIT](LICENSE) © 2026 torifo

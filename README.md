@@ -124,3 +124,7 @@ del snaptick.exe                              # remove the binary
 rmdir /S /Q "%AppData%\SnapTick"              # remove saved settings
 rmdir /S /Q snaptick-desktop-app              # remove the cloned repo (if you built from source)
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 torifo
