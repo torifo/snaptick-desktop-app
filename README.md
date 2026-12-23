@@ -34,20 +34,6 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 
 ## 🚀 Quick Start
 
-### Install via Homebrew (macOS, recommended)
-```bash
-brew tap torifo/snaptick
-brew install --cask snaptick
-```
-The cask installs `SnapTick.app` into `/Applications`. Because the app is not notarized yet, clear the quarantine flag the first time:
-```bash
-xattr -dr com.apple.quarantine /Applications/SnapTick.app
-open /Applications/SnapTick.app
-```
-(Or right-click `SnapTick.app` in `/Applications` → **Open** and confirm once.)
-
-Tap source: [torifo/homebrew-snaptick](https://github.com/torifo/homebrew-snaptick).
-
 ### Download & run — macOS (no build)
 Works on both Apple Silicon and Intel Macs (universal binary).
 
@@ -103,13 +89,7 @@ npm run dev                                              # quick UI-only preview
 ## 🗑️ Uninstall
 SnapTick stores its settings as a single JSON file and is otherwise self-contained.
 
-**macOS — installed via Homebrew**
-```bash
-brew uninstall --cask snaptick   # removes the app and (via zap) ~/Library/Application Support/SnapTick
-brew untap torifo/snaptick       # remove the tap (optional)
-```
-
-**macOS — installed manually**
+**macOS**
 ```bash
 osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # quit the app
 rm -rf /Applications/SnapTick.app                                     # remove the app (or wherever you put it)
