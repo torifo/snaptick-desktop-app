@@ -34,8 +34,20 @@ SnapTickは、ディープワーク（集中状態）を大切にするPC作業�
 
 ## 🚀 クイックスタート
 
+### Homebrewでインストール（macOS 12 以降、推奨）
+```bash
+brew install --cask torifonium/snaptick/snaptick
+```
+`SnapTick.app` が `/Applications` に入ります。まだ公証(notarize)していないため、初回はダウンロード隔離属性を外して開きます:
+```bash
+xattr -dr com.apple.quarantine /Applications/SnapTick.app
+open /Applications/SnapTick.app
+```
+
+配布元（tap）と、新しい版への上げ方: [torifonium/homebrew-snaptick](https://github.com/torifonium/homebrew-snaptick)
+
 ### ダウンロードして実行 — macOS（ビルド不要）
-Apple Silicon・Intel Mac の両方で動作します（universalバイナリ）。
+macOS 12 以降の、Apple Silicon・Intel Mac の両方で動作します（universalバイナリ）。
 
 1. [最新リリース](https://github.com/torifo/snaptick-desktop-app/releases/latest) から `SnapTick-macOS-universal.zip` をダウンロード。
 2. 解凍し、`SnapTick.app` を `/Applications`（など好きな場所）へ移動。
@@ -89,7 +101,14 @@ npm run dev                  # ブラウザでUIだけを素早くプレビュ�
 ## 🗑️ アンインストール
 SnapTick は設定を単一のJSONファイルに保存するだけで、それ以外は自己完結しています。
 
-**macOS**
+**macOS — Homebrewで入れた場合**
+```bash
+osascript -e 'quit app "SnapTick"'                         # アプリを終了
+brew uninstall --zap --cask torifonium/snaptick/snaptick   # アプリと保存済み設定を削除（設定を残すなら --zap を外す）
+brew untap torifonium/snaptick                             # tapも外す
+```
+
+**macOS — 手動で入れた場合**
 ```bash
 osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # アプリを終了
 rm -rf /Applications/SnapTick.app                                     # アプリを削除（置いた場所に合わせる）

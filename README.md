@@ -34,8 +34,20 @@ SnapTick is an ultra-lightweight, distraction-free desktop timer application des
 
 ## 🚀 Quick Start
 
+### Install via Homebrew (macOS 12 or later, recommended)
+```bash
+brew install --cask torifonium/snaptick/snaptick
+```
+The cask installs `SnapTick.app` into `/Applications`. Because the app is not notarized yet, clear the download quarantine and open it once:
+```bash
+xattr -dr com.apple.quarantine /Applications/SnapTick.app
+open /Applications/SnapTick.app
+```
+
+Tap source, including how to update: [torifonium/homebrew-snaptick](https://github.com/torifonium/homebrew-snaptick).
+
 ### Download & run — macOS (no build)
-Works on both Apple Silicon and Intel Macs (universal binary).
+Works on macOS 12 or later, on both Apple Silicon and Intel Macs (universal binary).
 
 1. Download `SnapTick-macOS-universal.zip` from the [latest release](https://github.com/torifo/snaptick-desktop-app/releases/latest).
 2. Unzip it and move `SnapTick.app` to `/Applications` (or anywhere you like).
@@ -89,7 +101,14 @@ npm run dev                                              # quick UI-only preview
 ## 🗑️ Uninstall
 SnapTick stores its settings as a single JSON file and is otherwise self-contained.
 
-**macOS**
+**macOS — installed via Homebrew**
+```bash
+osascript -e 'quit app "SnapTick"'                         # quit the app
+brew uninstall --zap --cask torifonium/snaptick/snaptick   # remove the app and saved settings (drop --zap to keep the settings)
+brew untap torifonium/snaptick                             # remove the tap
+```
+
+**macOS — installed manually**
 ```bash
 osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # quit the app
 rm -rf /Applications/SnapTick.app                                     # remove the app (or wherever you put it)
