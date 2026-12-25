@@ -18,15 +18,20 @@ npm run build
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
+# Same minimum macOS as Wails' own builds; without it the native code targets the builder's macOS.
+export MACOSX_DEPLOYMENT_TARGET=12.0
+export CGO_CFLAGS="-O2 -mmacosx-version-min=12.0" CGO_LDFLAGS="-mmacosx-version-min=12.0"
+
 # Build a universal (arm64 + x86_64) binary for release (UNIVERSAL=1), or the
-# host architecture for a quick local build.
+# host architecture for a quick local build. -trimpath keeps the builder's
+# home folder path out of the binary.
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-  CGO_ENABLED=1 GOARCH=arm64 go build -o "$BINARY.arm64" .
-  CGO_ENABLED=1 GOARCH=amd64 go build -o "$BINARY.amd64" .
+  CGO_ENABLED=1 GOARCH=arm64 go build -trimpath -o "$BINARY.arm64" .
+  CGO_ENABLED=1 GOARCH=amd64 go build -trimpath -o "$BINARY.amd64" .
   lipo -create -output "$BINARY" "$BINARY.arm64" "$BINARY.amd64"
   rm -f "$BINARY.arm64" "$BINARY.amd64"
 else
-  go build -o "$BINARY" .
+  go build -trimpath -o "$BINARY" .
 fi
 chmod +x "$BINARY"
 
@@ -36,8 +41,8 @@ chmod +x "$BINARY"
 /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string $APP_NAME" "$CONTENTS_DIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :CFBundleExecutable string $APP_NAME" "$CONTENTS_DIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $BUNDLE_ID" "$CONTENTS_DIR/Info.plist"
-/usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 0.1.0" "$CONTENTS_DIR/Info.plist"
-/usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 0.1.0" "$CONTENTS_DIR/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 0.2.0" "$CONTENTS_DIR/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 0.2.0" "$CONTENTS_DIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$CONTENTS_DIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "$CONTENTS_DIR/Info.plist"
 

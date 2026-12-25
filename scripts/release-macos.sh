@@ -16,6 +16,12 @@ cd "$ROOT_DIR"
 # Reuse the packaging script: universal binary, skipping the auto-launch.
 LAUNCH=0 UNIVERSAL=1 ./scripts/package-macos.sh >/dev/null
 
+# Never ship local folder paths.
+if grep -rqF -- "$HOME" "$BUILD_DIR/$APP_NAME.app"; then
+  echo "error: $APP_NAME.app contains the path $HOME" >&2
+  exit 1
+fi
+
 rm -f "$ZIP_PATH"
 # ditto preserves the .app bundle structure and metadata for distribution.
 ditto -c -k --sequesterRsrc --keepParent "$BUILD_DIR/$APP_NAME.app" "$ZIP_PATH"
