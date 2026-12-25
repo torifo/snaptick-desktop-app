@@ -19,12 +19,12 @@
 
 ---
 
-SnapTick is an ultra-lightweight, distraction-free desktop timer application designed for professionals who value their deep-work state. Unlike default clock apps, SnapTick stays in your menu bar (macOS) or system tray (Windows) and triggers instantly with a single global shortcut.
+SnapTick is an ultra-lightweight, distraction-free desktop timer application designed for professionals who value their deep-work state. Unlike default clock apps, SnapTick stays in your menu bar (macOS) or system tray (Windows) and opens with a single click on its icon.
 
 ## ✨ Key Features (MVP)
-- **Instant Trigger**: Open/Close the minimalist UI with `Cmd+Shift+T` (macOS) or `Ctrl+Shift+T` (Windows).
+- **Instant Trigger**: Click the icon in the menu bar (macOS) or system tray (Windows) and the minimalist UI pops up.
 - **1-Action Start**: Press `1`, `2`, `3`, or `4` on your keyboard to instantly start preset slots A–D (default 5, 10, 15, 20 minutes) without touching your mouse.
-- **Configurable Defaults**: Change the four preset durations, global shortcut, and Light/Dark theme from the Settings view (open with the ⚙ button or the tray menu).
+- **Configurable Defaults**: Change the four preset durations, the keyboard shortcut, and the Light/Dark theme from the Settings view (open with the ⚙ button or the tray menu).
 - **Ultra Lightweight**: Powered by Go (Wails v3) and Vanilla TypeScript. Zero bloated frontend frameworks.
 - **Native Notification**: Clean OS-level audio and visual alerts when the time is up.
 
@@ -56,7 +56,6 @@ Works on macOS 12 or later, on both Apple Silicon and Intel Macs (universal bina
    xattr -dr com.apple.quarantine /Applications/SnapTick.app
    open /Applications/SnapTick.app
    ```
-   (Or right-click `SnapTick.app` → **Open** and confirm.)
 
 SnapTick lives in the menu bar — there is no dock icon.
 
@@ -72,7 +71,7 @@ cd snaptick-desktop-app
 npm install
 ./scripts/package-macos.sh      # builds the frontend + binary, bundles SnapTick.app, and launches it
 ```
-SnapTick starts in the menu bar (no dock icon). Re-running the script replaces the running instance. If macOS blocks the unsigned app, right-click `build/SnapTick.app` → **Open**.
+SnapTick starts in the menu bar (no dock icon). Re-running the script replaces the running instance.
 
 #### Windows
 ```bash
@@ -86,10 +85,10 @@ go build -o snaptick.exe .
 SnapTick starts in the system tray.
 
 ### How to use
-1. Press `Cmd+Shift+T` (macOS) / `Ctrl+Shift+T` (Windows) to pop up the timer.
+1. Click the SnapTick icon in the menu bar (macOS) or system tray (Windows) to pop up the timer.
 2. Press `1`–`4` to start preset slots **A–D** (default 5 / 10 / 15 / 20 min).
-3. `Space` pauses/resumes, `Esc` cancels the timer or hides the window.
-4. Click the ⚙ button to change the presets, the global shortcut, and the theme.
+3. `Space` pauses/resumes, `Esc` cancels the timer or hides the window. While the window is in front, `Cmd+Shift+T` (macOS) / `Ctrl+Shift+T` (Windows) hides it too.
+4. Click the ⚙ button to change the presets, the keyboard shortcut, and the theme.
 
 ## 🧑‍💻 Development
 The app embeds the built frontend, so rebuild after changing the UI:
