@@ -51,7 +51,7 @@ SnapTick lives in the menu bar — there is no dock icon.
 ### Build from source
 For Windows or development, build it locally (it only takes a moment).
 
-**Prerequisites:** [Go](https://go.dev/dl/) 1.25+ and [Node.js](https://nodejs.org/) 20+ (includes npm).
+**Prerequisites:** [Go](https://go.dev/dl/) 1.26+ and [Node.js](https://nodejs.org/) 20+ (includes npm).
 
 #### macOS
 ```bash

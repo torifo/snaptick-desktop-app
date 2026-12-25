@@ -8,6 +8,8 @@ import (
 	"image/draw"
 	"image/png"
 	"log"
+	"sync/atomic"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -16,6 +18,8 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+const trayCloseGrace = 300 * time.Millisecond
 
 func main() {
 	notifier := notifications.New()
@@ -104,6 +108,17 @@ func main() {
 	})
 	tray.AttachWindow(window)
 	tray.WindowOffset(8)
+	// On macOS 27 pressing the tray icon steals focus (hiding the window) before the click arrives; don't reopen it.
+	var lastFocusLoss atomic.Int64
+	window.RegisterHook(events.Common.WindowLostFocus, func(*application.WindowEvent) {
+		lastFocusLoss.Store(time.Now().UnixNano())
+	})
+	tray.OnClick(func() {
+		if time.Since(time.Unix(0, lastFocusLoss.Load())) < trayCloseGrace {
+			return
+		}
+		tray.ToggleWindow()
+	})
 
 	window.OnWindowEvent(events.Common.WindowFocus, func(e *application.WindowEvent) {
 		window.EmitEvent("window:shown", nil)

@@ -51,7 +51,7 @@ SnapTick はメニューバーに常駐します（Dockアイコンなし）。
 ### ソースからビルド
 Windows・開発時はローカルでビルドします（すぐ終わります）。
 
-**前提ツール:** [Go](https://go.dev/dl/) 1.25 以降、[Node.js](https://nodejs.org/) 20 以降（npm 同梱）。
+**前提ツール:** [Go](https://go.dev/dl/) 1.26 以降、[Node.js](https://nodejs.org/) 20 以降（npm 同梱）。
 
 #### macOS
 ```bash
