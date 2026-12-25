@@ -41,6 +41,9 @@ chmod +x "$BINARY"
 /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$CONTENTS_DIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "$CONTENTS_DIR/Info.plist"
 
+# macOS refuses notifications ("Time is up.") unless the whole bundle is signed; ad-hoc is enough.
+codesign --force --sign - "$APP_DIR"
+
 # Launch the app unless building for distribution (set LAUNCH=0 to skip, e.g. release builds).
 if [[ "${LAUNCH:-1}" == "1" ]]; then
   # Replace any running instance so the menu bar icon does not stack up on each run.
