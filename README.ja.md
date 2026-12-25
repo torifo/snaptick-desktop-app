@@ -11,7 +11,7 @@
 
 <div align="center">
 
-**Idioma / Language / 语言 / Dil / Языク / Ngôn ngữ**
+**Idioma / Language / 语言 / Dil / Язык / Ngôn ngữ**
 
 [English](./README.md) | **日本語**
 
@@ -95,6 +95,8 @@ SnapTick はシステムトレイに常駐します。
 ```bash
 ./scripts/package-macos.sh
 ```
+Windows では、SnapTick を終了してから、[Windows の手順](#windows)の最後の 3 行をもう一度実行します。
+
 ブラウザでUIだけを素早くプレビューするとき（バックエンド呼び出しは不可）:
 ```bash
 npm run dev

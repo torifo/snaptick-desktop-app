@@ -91,10 +91,12 @@ SnapTick starts in the system tray.
 4. Click the ⚙ button to change the presets, the keyboard shortcut, and the theme.
 
 ## 🧑‍💻 Development
-The app embeds the built frontend, so rebuild the full app after changing the UI (macOS/Windows):
+The app embeds the built frontend, so rebuild it after changing the UI. On macOS, this script rebuilds the app and replaces the running instance:
 ```bash
-npm run build && go build -o snaptick . && ./snaptick
+./scripts/package-macos.sh
 ```
+On Windows, quit SnapTick, then run the last three commands of the [Windows steps](#windows) again.
+
 For a quick UI-only preview in a browser (backend calls are unavailable):
 ```bash
 npm run dev
