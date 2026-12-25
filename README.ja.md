@@ -69,16 +69,16 @@ Windows・開発時はローカルでビルドします（すぐ終わります�
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
 npm install
-./scripts/package-macos.sh      # フロント＋バイナリをビルドし、SnapTick.app を生成・起動
+./scripts/package-macos.sh
 ```
-SnapTick はメニューバーに常駐します（Dockアイコンなし）。スクリプトは実行のたびに**既存インスタンスを閉じてから再起動**するので、アイコンは重複しません。
+このスクリプトが、フロントとバイナリをビルドし、`SnapTick.app` を作って起動します。SnapTick はメニューバーに常駐します（Dockアイコンなし）。スクリプトは実行のたびに**既存インスタンスを閉じてから再起動**するので、アイコンは重複しません。
 
 #### Windows
 ```bash
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
 npm install
-npm run build                   # フロントをビルド（バイナリに埋め込まれる）
+npm run build
 go build -o snaptick.exe .
 ./snaptick.exe
 ```
@@ -91,37 +91,46 @@ SnapTick はシステムトレイに常駐します。
 4. ⚙ボタンからプリセット時間・キーボードショートカット・テーマを変更。
 
 ## 🧑‍💻 開発
-ビルド済みフロントを埋め込む構成のため、UIを変更したら再ビルドが必要です:
+ビルド済みフロントを埋め込む構成のため、UIを変更したら再ビルドが必要です。macOS では、次のスクリプトが再ビルドし、既存インスタンスを置き換えて起動します:
 ```bash
-./scripts/package-macos.sh   # 再ビルドして既存インスタンスを置き換え起動（macOS）
-npm run dev                  # ブラウザでUIだけを素早くプレビュー（バックエンド呼び出しは不可）
+./scripts/package-macos.sh
+```
+ブラウザでUIだけを素早くプレビューするとき（バックエンド呼び出しは不可）:
+```bash
+npm run dev
 ```
 
 ## 🗑️ アンインストール
 SnapTick は設定を単一のJSONファイルに保存するだけで、それ以外は自己完結しています。
 
 **macOS — Homebrewで入れた場合**
+
+SnapTick を終了し、アプリ・保存済み設定・tap を消します。設定を残すときは `--zap` を外してください。
 ```bash
-osascript -e 'quit app "SnapTick"'                         # アプリを終了
-brew uninstall --zap --cask torifonium/snaptick/snaptick   # アプリと保存済み設定を削除（設定を残すなら --zap を外す）
-brew untap torifonium/snaptick                             # tapも外す
+osascript -e 'quit app "SnapTick"'
+brew uninstall --zap --cask torifonium/snaptick/snaptick
+brew untap torifonium/snaptick
 ```
 
 **macOS — 手動で入れた場合**
+
+SnapTick を終了し、アプリと保存済み設定を消します。ほかの場所に置いたときは、パスを合わせてください。
 ```bash
-osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # アプリを終了
-rm -rf /Applications/SnapTick.app                                     # アプリを削除（置いた場所に合わせる）
-rm -rf ~/Library/Application\ Support/SnapTick                        # 保存済み設定を削除
-rm -rf path/to/snaptick-desktop-app                                  # クローンしたリポジトリを削除（ソースからビルドした場合）
+osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick
+rm -rf /Applications/SnapTick.app
+rm -rf ~/Library/Application\ Support/SnapTick
 ```
+ソースからビルドした場合は、クローンした `snaptick-desktop-app` フォルダも消してください。
 
 **Windows**
-```powershell
-taskkill /IM snaptick.exe /F                  # アプリを終了
-del snaptick.exe                              # バイナリを削除
-rmdir /S /Q "%AppData%\SnapTick"              # 保存済み設定を削除
-rmdir /S /Q snaptick-desktop-app              # クローンしたリポジトリを削除（ソースからビルドした場合）
+
+コマンドプロンプトで `snaptick.exe` のあるフォルダに移り、SnapTick を終了して、バイナリと保存済み設定を消します。
+```bat
+taskkill /IM snaptick.exe /F
+del snaptick.exe
+rmdir /S /Q "%AppData%\SnapTick"
 ```
+クローンした `snaptick-desktop-app` フォルダも消してください。
 
 ## ライセンス
 

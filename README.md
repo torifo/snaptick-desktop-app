@@ -69,16 +69,16 @@ For Windows or development, build it locally (it only takes a moment).
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
 npm install
-./scripts/package-macos.sh      # builds the frontend + binary, bundles SnapTick.app, and launches it
+./scripts/package-macos.sh
 ```
-SnapTick starts in the menu bar (no dock icon). Re-running the script replaces the running instance.
+The script builds the frontend and the binary, bundles `SnapTick.app`, and launches it. SnapTick starts in the menu bar (no dock icon). Re-running the script replaces the running instance.
 
 #### Windows
 ```bash
 git clone https://github.com/torifo/snaptick-desktop-app.git
 cd snaptick-desktop-app
 npm install
-npm run build                   # build the frontend (embedded into the binary)
+npm run build
 go build -o snaptick.exe .
 ./snaptick.exe
 ```
@@ -91,37 +91,46 @@ SnapTick starts in the system tray.
 4. Click the ⚙ button to change the presets, the keyboard shortcut, and the theme.
 
 ## 🧑‍💻 Development
-The app embeds the built frontend, so rebuild after changing the UI:
+The app embeds the built frontend, so rebuild the full app after changing the UI (macOS/Windows):
 ```bash
-npm run build && go build -o snaptick . && ./snaptick   # full app (macOS/Windows)
-npm run dev                                              # quick UI-only preview in a browser (backend calls are unavailable)
+npm run build && go build -o snaptick . && ./snaptick
+```
+For a quick UI-only preview in a browser (backend calls are unavailable):
+```bash
+npm run dev
 ```
 
 ## 🗑️ Uninstall
 SnapTick stores its settings as a single JSON file and is otherwise self-contained.
 
 **macOS — installed via Homebrew**
+
+Quit SnapTick, then remove the app, its saved settings, and the tap. Drop `--zap` to keep the settings.
 ```bash
-osascript -e 'quit app "SnapTick"'                         # quit the app
-brew uninstall --zap --cask torifonium/snaptick/snaptick   # remove the app and saved settings (drop --zap to keep the settings)
-brew untap torifonium/snaptick                             # remove the tap
+osascript -e 'quit app "SnapTick"'
+brew uninstall --zap --cask torifonium/snaptick/snaptick
+brew untap torifonium/snaptick
 ```
 
 **macOS — installed manually**
+
+Quit SnapTick, then remove the app and its saved settings. If you put the app somewhere else, change the path.
 ```bash
-osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick   # quit the app
-rm -rf /Applications/SnapTick.app                                     # remove the app (or wherever you put it)
-rm -rf ~/Library/Application\ Support/SnapTick                        # remove saved settings
-rm -rf path/to/snaptick-desktop-app                                  # remove the cloned repo (if you built from source)
+osascript -e 'quit app "SnapTick"' 2>/dev/null || pkill -x SnapTick
+rm -rf /Applications/SnapTick.app
+rm -rf ~/Library/Application\ Support/SnapTick
 ```
+If you built from source, delete the cloned `snaptick-desktop-app` folder too.
 
 **Windows**
-```powershell
-taskkill /IM snaptick.exe /F                  # quit the app
-del snaptick.exe                              # remove the binary
-rmdir /S /Q "%AppData%\SnapTick"              # remove saved settings
-rmdir /S /Q snaptick-desktop-app              # remove the cloned repo (if you built from source)
+
+In Command Prompt, go to the folder that has `snaptick.exe`, then quit SnapTick and remove the binary and its saved settings.
+```bat
+taskkill /IM snaptick.exe /F
+del snaptick.exe
+rmdir /S /Q "%AppData%\SnapTick"
 ```
+Delete the cloned `snaptick-desktop-app` folder too.
 
 ## License
 
